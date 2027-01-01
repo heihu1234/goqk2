@@ -1,0 +1,310 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="GoQK.Client.BatchToolsWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="批量功能 · Go群控">
+
+    <Grid Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- 顶栏 -->
+        <Grid Grid.Row="0" Padding="16,12,16,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="批量功能" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <TextBlock x:Name="DeviceCountText" Grid.Column="1" FontSize="12" VerticalAlignment="Center"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        </Grid>
+
+        <!-- 标签页 -->
+        <TabView x:Name="Tabs" Grid.Row="1" Margin="16,0,16,0" Background="Transparent" IsAddTabButtonVisible="False">
+            <!-- ⓪ 直播链接 -->
+            <TabViewItem Header="直播链接" IsClosable="False">
+                <Grid Margin="4,10,4,4" RowSpacing="8">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" FontSize="12" TextWrapping="Wrap"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               Text="粘贴抖音、快手、哔哩哔哩等平台的直播链接（也可直接粘贴分享文案），自动识别平台并在所有在线设备打开对应直播间。" />
+
+                    <TextBox x:Name="LiveUrlBox" Grid.Row="1" Height="84" AcceptsReturn="True"
+                             TextWrapping="Wrap" FontSize="12" TextChanged="OnLiveUrlChanged"
+                             PlaceholderText="每行一条链接，例如 https://live.bilibili.com/1 或 8.76 复制打开抖音… https://v.douyin.com/xxxx/" />
+
+                    <TextBlock x:Name="LiveDetectText" Grid.Row="2" FontSize="11" TextWrapping="Wrap"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               Text="识别：尚未输入链接" />
+
+                    <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8">
+                        <Button x:Name="OpenLiveAllButton" Content="打开到所有设备" Click="OnOpenLiveClick" Style="{StaticResource AccentButtonStyle}" />
+                        <Button x:Name="OpenLiveFirstButton" Content="仅第一台设备" Click="OnOpenLiveFirstClick" />
+                        <Button x:Name="OpenLiveBrowserButton" Content="用浏览器打开" Click="OnOpenLiveBrowserClick" />
+                        <Button x:Name="ClearLiveInputButton" Content="清空输入" Click="OnClearLiveInputClick" />
+                    </StackPanel>
+
+                    <Grid Grid.Row="4" RowSpacing="6">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="最近链接（点选可回填）" FontSize="12" VerticalAlignment="Center" />
+                            <Button Content="删除所选" Click="OnDeleteLiveHistoryClick" />
+                            <Button Content="清空历史" Click="OnClearLiveHistoryClick" />
+                        </StackPanel>
+                        <ListView x:Name="LiveHistoryList" Grid.Row="1" SelectionMode="Single"
+                                  SelectionChanged="OnLiveHistorySelected" Padding="2">
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" FontSize="11" TextWrapping="Wrap" Margin="4,2" />
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                    </Grid>
+
+                    <TextBlock Grid.Row="5" FontSize="11" TextWrapping="Wrap"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               Text="短链（v.douyin.com、b23.tv 等）会自动展开；目标设备未装对应 App 时自动退回浏览器打开。" />
+                </Grid>
+            </TabViewItem>
+
+            <!-- ① 应用管理 -->
+            <TabViewItem Header="应用管理" IsClosable="False">
+                <Grid Margin="4,10,4,4" RowSpacing="8">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8">
+                        <Button Content="刷新应用列表" Click="OnRefreshPackagesClick" />
+                        <Button Content="安装 APK…" Click="OnInstallApkClick" Style="{StaticResource AccentButtonStyle}" />
+                        <Button Content="卸载所选" Click="OnUninstallClick" />
+                        <Button Content="清除数据" Click="OnClearDataClick" />
+                        <Button Content="启动应用" Click="OnLaunchAppClick" />
+                        <Button Content="强制停止" Click="OnStopAppClick" />
+                    </StackPanel>
+
+                    <ListView x:Name="PackageList" Grid.Row="1" SelectionMode="Single" Padding="2">
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" FontSize="12" Margin="4,3" />
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </Grid>
+            </TabViewItem>
+
+            <!-- ② 文件分发 -->
+            <TabViewItem Header="文件分发" IsClosable="False">
+                <StackPanel Margin="4,10,4,4" Spacing="10">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Content="选择文件…" Click="OnPickFilesClick" />
+                        <TextBlock x:Name="PickedFilesText" VerticalAlignment="Center" FontSize="12"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   Text="未选择文件" TextWrapping="Wrap" MaxWidth="700" />
+                    </StackPanel>
+
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="目标目录（手机端）" FontSize="12" VerticalAlignment="Center" />
+                        <TextBox x:Name="RemoteDirBox" Grid.Column="1" Text="/sdcard/GoQK/" />
+                    </Grid>
+
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="分发模式" FontSize="12" VerticalAlignment="Center" />
+                        <ComboBox x:Name="FileModeCombo" Grid.Column="1" HorizontalAlignment="Stretch" SelectedIndex="0">
+                            <ComboBoxItem Content="相同文件：每台设备都收到全部文件" />
+                            <ComboBoxItem Content="一台一个：文件轮流分给各设备（不足则循环取）" />
+                            <ComboBoxItem Content="按序分发：第 N 个文件发给第 N 台设备" />
+                        </ComboBox>
+                    </Grid>
+
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button x:Name="PushFilesButton" Content="开始分发" Style="{StaticResource AccentButtonStyle}"
+                                Click="OnPushFilesClick" />
+                    </StackPanel>
+                </StackPanel>
+            </TabViewItem>
+
+            <!-- ③ 话术分发 -->
+            <TabViewItem Header="话术分发" IsClosable="False">
+                <Grid Margin="4,10,4,4" RowSpacing="8">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8">
+                        <ComboBox x:Name="PhraseGroupCombo" Width="180" SelectionChanged="OnPhraseGroupChanged" />
+                        <Button Content="新建分组" Click="OnAddGroupClick" />
+                        <Button Content="删除分组" Click="OnDeleteGroupClick" />
+                        <TextBlock x:Name="PhraseHint" VerticalAlignment="Center" FontSize="11"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    </StackPanel>
+
+                    <ListView x:Name="PhraseList" Grid.Row="1" SelectionMode="Single" Padding="2">
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" FontSize="12" Margin="4,3" TextWrapping="Wrap" />
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8">
+                        <TextBox x:Name="NewPhraseBox" Width="420" PlaceholderText="输入一条话术内容（支持中文）" />
+                        <Button Content="添加话术" Click="OnAddPhraseClick" />
+                        <Button Content="删除所选" Click="OnDeletePhraseClick" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="3" Orientation="Vertical" Spacing="8">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Content="发送所选到所有设备" Click="OnSendPhraseClick"
+                                    Style="{StaticResource AccentButtonStyle}" />
+                            <Button Content="不同话术按设备轮流分发" Click="OnSendPhrasesRoundRobinClick" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="循环发送：每轮间隔" FontSize="12" VerticalAlignment="Center" />
+                            <TextBox x:Name="PhraseLoopIntervalBox" Text="5" Width="60" />
+                            <TextBlock Text="秒，轮数" FontSize="12" VerticalAlignment="Center" />
+                            <TextBox x:Name="PhraseLoopCountBox" Text="0" Width="60" />
+                            <Button Content="循环分发全部话术" Click="OnSendPhrasesLoopClick" />
+                            <Button Content="停止" Click="OnStopTaskClick" />
+                        </StackPanel>
+                        <TextBlock FontSize="11" TextWrapping="Wrap"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   Text="中文输入自动通过 ADBKeyboard（首次使用会自动安装并临时切换输入法，完成后恢复）。发送前请先在手机上点开一个文本输入框。" />
+                    </StackPanel>
+                </Grid>
+            </TabViewItem>
+
+            <!-- ④ 录制回放 -->
+            <TabViewItem Header="录制回放" IsClosable="False">
+                <Grid Margin="4,10,4,4" RowSpacing="8">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" FontSize="12" TextWrapping="Wrap"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               Text="先在主窗口点「开始录制」，然后在设备卡片上正常点击/滑动（会同步执行并记录）；完成后回到这里保存。坐标按比例记录，分辨率不同的设备也能回放。" />
+
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
+                        <TextBox x:Name="MacroNameBox" Width="180" PlaceholderText="宏名称" />
+                        <Button Content="保存当前录制" Click="OnSaveMacroClick" Style="{StaticResource AccentButtonStyle}" />
+                        <Button Content="刷新列表" Click="OnRefreshMacrosClick" />
+                        <Button Content="删除所选" Click="OnDeleteMacroClick" />
+                        <TextBlock x:Name="RecordingHint" VerticalAlignment="Center" FontSize="11"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    </StackPanel>
+
+                    <ListView x:Name="MacroList" Grid.Row="2" SelectionMode="Single" Padding="2">
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" FontSize="12" Margin="4,3" />
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+
+                    <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="循环轮数" FontSize="12" VerticalAlignment="Center" />
+                        <TextBox x:Name="MacroLoopCountBox" Text="1" Width="60" />
+                        <TextBlock Text="轮间隔(秒)" FontSize="12" VerticalAlignment="Center" />
+                        <TextBox x:Name="MacroLoopIntervalBox" Text="2" Width="60" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="8">
+                        <Button Content="播放到所有设备" Click="OnPlayMacroClick" Style="{StaticResource AccentButtonStyle}" />
+                        <Button Content="循环播放" Click="OnPlayMacroLoopClick" />
+                        <Button Content="停止" Click="OnStopTaskClick" />
+                    </StackPanel>
+                </Grid>
+            </TabViewItem>
+
+            <!-- ⑤ 自动化任务 -->
+            <TabViewItem Header="自动化任务" IsClosable="False">
+                <Grid Margin="4,10,4,4" RowSpacing="8">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8">
+                        <TextBox x:Name="TaskNameBox" Width="180" PlaceholderText="任务名称" />
+                        <Button Content="保存任务" Click="OnSaveTaskClick" Style="{StaticResource AccentButtonStyle}" />
+                        <Button Content="刷新列表" Click="OnRefreshTasksClick" />
+                        <Button Content="删除所选" Click="OnDeleteTaskClick" />
+                        <Button Content="抖音直播模板" Click="OnDouyinTemplateClick" />
+                        <Button Content="快手直播模板" Click="OnKuaishouTemplateClick" />
+                    </StackPanel>
+
+                    <ListView x:Name="TaskList" Grid.Row="1" MaxHeight="110" SelectionMode="Single"
+                              SelectionChanged="OnTaskSelected" Padding="2">
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" FontSize="12" Margin="4,3" />
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+
+                    <TextBox x:Name="ScriptBox" Grid.Row="2" AcceptsReturn="True" TextWrapping="NoWrap"
+                             FontFamily="Consolas" FontSize="12" IsSpellCheckEnabled="False"
+                             PlaceholderText="每行一个步骤，支持：启动应用 包名 / 等待 毫秒 / 点击 x y / 滑动 x1 y1 x2 y2 时长 / 文字 内容 / 按键 键值 / 停止应用 包名 / 直播间 URL / 打开网址 URL；# 开头为注释" />
+
+                    <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="循环轮数" FontSize="12" VerticalAlignment="Center" />
+                        <TextBox x:Name="TaskLoopCountBox" Text="1" Width="60" />
+                        <TextBlock Text="轮间隔(秒)" FontSize="12" VerticalAlignment="Center" />
+                        <TextBox x:Name="TaskLoopIntervalBox" Text="2" Width="60" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="8">
+                        <Button Content="运行到所有设备" Click="OnRunTaskClick" Style="{StaticResource AccentButtonStyle}" />
+                        <Button Content="停止" Click="OnStopTaskClick" />
+                        <TextBlock FontSize="11" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="420"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   Text="坐标为 0~1 比例值，例如 0.5 0.1 表示屏幕水平居中、靠近顶部。" />
+                    </StackPanel>
+                </Grid>
+            </TabViewItem>
+        </TabView>
+
+        <!-- 结果日志 -->
+        <Border Grid.Row="2" Margin="16,6,16,12" Padding="10,8" CornerRadius="8"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+            <TextBlock x:Name="ResultBox" FontSize="11" TextWrapping="Wrap" MaxHeight="110"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        </Border>
+    </Grid>
+</Window>

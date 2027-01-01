@@ -1,0 +1,27 @@
+# 构建输出
+**/bin/
+**/obj/
+*.user
+*.suo
+
+# 交付产物
+产物/
+
+# 调试截图与日志（根目录）
+/*.png
+/*.log
+/*.html
+/ks_*
+/phone_*
+/dev_*
+/vs*.log
+/applog.txt
+/fake_slave.log
+
+# 运行时数据
+**/scripts/
+*.zip
+
+# 系统
+Thumbs.db
+.DS_Store
