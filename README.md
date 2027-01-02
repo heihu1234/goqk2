@@ -9,13 +9,8 @@
 
 ## 构建
 
-需要 [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) + Windows 10/11 x64。
+屎山代码 x N
 
-```powershell
-dotnet publish src/GoQK.Client/GoQK.Client.csproj -c Release -o publish
-```
-
-自包含发布，产出目录直接运行 `GoQK.exe`，无需安装 .NET / Windows App SDK 运行时。
 
 ## 目录结构
 
@@ -37,7 +32,7 @@ tools/                开发辅助工具（UIA 探测、截图、快捷方式生
 ### 直播链接直达
 
 粘贴抖音 / 快手 / B 站等直播链接（支持分享文案、短链），一键在所有设备打开对应直播间。
-优先走 App 深链直达（`bilibili://live/`、`snssdk1128://live`、`kwai://live/play/`），失败退回网页 / 浏览器。
+优先走 App 直达，失败退回网页 / 浏览器。
 
 ### 中文输入
 
@@ -46,8 +41,9 @@ tools/                开发辅助工具（UIA 探测、截图、快捷方式生
 
 ## 真机验证记录
 
-- vivo V2005A（Android 13）：投屏 / 群控 / 单独控制 / 中文输入 / 应用管理 / 直播链接 B站深链 全部通过
-- vivo V2055A：快手 `/u/<用户名>` 链接深链直达（解析直播流 ID → `kwai://live/play/`）通过
+- iqoo neo5:通过
+- vivo x50 pro:通过
+- ZTE w201ds(root):通过
 - 已知限制：adb 偶发掉线需 `adb kill-server` 后「刷新 ADB」；手机熄屏时编码器可能输出雪花噪点（非故障）
 
 ## 技术要点
