@@ -9,8 +9,13 @@
 
 ## 构建
 
-屎山代码 x N
+需要 [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) + Windows 10/11 x64。
 
+```powershell
+dotnet publish src/GoQK.Client/GoQK.Client.csproj -c Release -o publish
+```
+
+自包含发布，产出目录直接运行 `GoQK.exe`，无需安装 .NET / Windows App SDK 运行时。
 
 ## 目录结构
 
@@ -23,6 +28,8 @@ tools/                开发辅助工具（UIA 探测、截图、快捷方式生
 ```
 
 ## 使用
+
+免构建：直接下载 [Release](https://github.com/heihu1234/goqk2/releases) 完整交付包（可执行版 / 源码 / 被控端 APK）。
 
 1. 手机开启「开发者选项 → USB 调试」，插数据线（或无线 ADB 配对）
 2. 启动 `GoQK.exe`，点「扫描设备」
@@ -41,9 +48,9 @@ tools/                开发辅助工具（UIA 探测、截图、快捷方式生
 
 ## 真机验证记录
 
-- iqoo neo5:通过
-- vivo x50 pro:通过
-- ZTE w201ds(root):通过
+- iqoo neo5：通过
+- vivo x50 pro：通过
+- ZTE w201ds(root)：通过
 - 已知限制：adb 偶发掉线需 `adb kill-server` 后「刷新 ADB」；手机熄屏时编码器可能输出雪花噪点（非故障）
 
 ## 技术要点
@@ -53,4 +60,11 @@ tools/                开发辅助工具（UIA 探测、截图、快捷方式生
 - MSS 时间戳陷阱：scrcpy PTS 为设备开机微秒，需用合成时间戳喂 MediaStreamSource
 - 同一设备同时只支持一路 scrcpy 会话（server 3.3.1 不支持自定义 socket 名）→ 单独控制窗口使用「会话转移」方案
 
+## License
 
+自定义许可协议（见 [LICENSE](LICENSE)）：
+
+1. 你只需去做任何你想做的事，前提是禁止违反中国法律。
+2. 商用需联系我议价（3546818701@qq.com）。
+
+内含 scrcpy-server（Apache-2.0）、adb（Apache-2.0）、ADBKeyboard（MIT）。
