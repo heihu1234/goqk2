@@ -58,8 +58,3 @@ tools/                开发辅助工具（UIA 探测、截图、快捷方式生
 - 同一设备同时只支持一路 scrcpy 会话（server 3.3.1 不支持自定义 socket 名）→ 单独控制窗口使用「会话转移」方案
 
 
-
-1. 你只需去做任何你想做的事，前提是禁止违反中国法律。
-2. 商用需联系我议价（3546818701@qq.com）。
-
-内含 scrcpy-server（Apache-2.0）、adb（Apache-2.0）、ADBKeyboard（MIT）。
